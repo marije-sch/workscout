@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GigScout NL – Curated LinkedIn Freelance Gigs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --bg-softer: #12172a;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.12);
+      --accent-strong: #5eead4;
+      --accent-grad: linear-gradient(135deg, #14b8a6, #2dd4bf);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+      --danger: #fb7185;
+      --radius-lg: 20px;
+      --radius-full: 999px;
+      --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.7);
+      --shadow-card: 0 18px 40px rgba(15, 23, 42, 0.75);
+      --transition-fast: 180ms ease-out;
+      --transition-med: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      --nav-height: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      min-height: 100vh;
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .gradient-orb {
+      position: fixed;
+      inset: auto -150px 40% auto;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle at 30% 20%, #14b8a6 0, transparent 55%),
+        radial-gradient(circle at 70% 75%, #2dd4bf 0, transparent 55%);
+      opacity: 0.18;
+      filter: blur(2px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(
+          rgba(148, 163, 184, 0.08) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          90deg,
+          rgba(148, 163, 184, 0.08) 1px,
+          transparent 1px
+        );
+      background-size: 80px 80px;
+      opacity: 0.2;
+      mix-blend-mode: soft-light;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 72px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.92) 0, rgba(15, 23, 42, 0.7) 45%, rgba(15, 23, 42, 0.6) 100%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.95);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 18px;
+      background: conic-gradient(
+        from 180deg at 50% 50%,
+        #14b8a6,
+        #2dd4bf,
+        #f97316,
+        #14b8a6
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 34px rgba(45, 212, 191, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark-inner {
+      width: 76%;
+      height: 76%;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 0, #1e293b 0, #020617 65%);
+      border: 1px solid rgba(248, 250, 252, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      color: #e5e7eb;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      font-weight: 670;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 1.5px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      transition: width var(--transition-med);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid #b91c1c;
+      border-radius: var(--radius-full);
+      padding: 8px 16px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ef4444;
+      color: #ffffff;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+      white-space: nowrap;
+      box-shadow: 0 18px 40px rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-primary {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) translateZ(0);
+      background: #dc2626;
+      border-color: #991b1b;
+      box-shadow: 0 26px 70px rgba(220, 38, 38, 0.8);
+    }
+
+    .btn-ghost {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+
+    .btn-ghost:hover {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 22px 60px rgba(220, 38, 38, 0.75);
+    }
+
+    .btn-pill {
+      background: rgba(15, 23, 42, 0.94);
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 4px 10px 4px 4px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .btn-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+    }
+
+    .btn-pill span:nth-child(2) {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+    }
+
+    .nav-toggle {
+      display: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      cursor: pointer;
+      transition: background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .nav-toggle span,
+    .nav-toggle span::before,
+    .nav-toggle span::after {
+      display: block;
+      width: 15px;
+      height: 1.5px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      position: relative;
+      transition: transform var(--transition-fast),
+        opacity var(--transition-fast);
+    }
+
+    .nav-toggle span::before,
+    .nav-toggle span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+    }
+
+    .nav-toggle span::before {
+      top: -4px;
+    }
+
+    .nav-toggle span::after {
+      top: 4px;
+    }
+
+    .nav-toggle.open span {
+      transform: rotate(45deg);
+    }
+
+    .nav-toggle.open span::before {
+      transform: rotate(-90deg) translateX(-4px);
+    }
+
+    .nav-toggle.open span::after {
+      opacity: 0;
+    }
+
+    .nav-toggle:hover {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(248, 250, 252, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding-top: 40px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 42px;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-kicker span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-strong);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(45, 212, 191, 0.55);
+      box-shadow: 0 8px 18px rgba(20, 184, 166, 0.55);
+    }
+
+    .hero-kicker-line {
+      width: 52px;
+      height: 1px;
+      background: radial-gradient(circle at left, #5eead4 0, transparent 75%);
+      opacity: 0.8;
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 5vw, 44px);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .hero-title span {
+      background-image: var(--accent-grad);
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 26px;
+    }
+
+    .hero-subtitle strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-note-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .hero-metas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .meta-chip-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.1);
+      color: #86efac;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .meta-chip-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(79, 70, 229, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #a5b4fc;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-card {
+      border-radius: 26px;
+      background: radial-gradient(circle at top left, #111827 0, #020617 62%);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-card);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .hero-card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #9ca3af;
+    }
+
+    .hero-card-badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .hero-card-badges span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .hero-card-badges span.primary {
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
+    .inbox {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 14px;
+    }
+
+    .inbox-list {
+      background: radial-gradient(circle at top left, #020617 0, #020617 28%, #020617 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      padding: 10px 10px 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inbox-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .inbox-title {
+      font-size: 11px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .inbox-filters {
+      display: flex;
+      gap: 6px;
+      font-size: 10px;
+    }
+
+    .inbox-filters button {
+      border-radius: 999px;
+      border: none;
+      padding: 3px 8px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #9ca3af;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .inbox-filters button.active {
+      background: rgba(20, 184, 166, 0.9);
+      color: #ecfeff;
+    }
+
+    .inbox-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .inbox-item {
+      border-radius: 12px;
+      padding: 8px 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid transparent;
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr);
+      gap: 8px;
+      cursor: default;
+      transition: background var(--transition-med), border-color var(--transition-med),
+        transform var(--transition-med);
+    }
+
+    .inbox-item:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: rgba(45, 212, 191, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .inbox-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .inbox-item-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .inbox-item-meta {
+      font-size: 10px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-small {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 2px 6px;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-small span {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #4ade80;
+    }
+
+    .badge-small.blue span {
+      background: #38bdf8;
+    }
+
+    .badge-small.orange span {
+      background: #fb923c;
+    }
+
+    .badge-small.pink span {
+      background: #f472b6;
+    }
+
+    .inbox-item-body {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .inbox-item-location {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #5eead4;
+    }
+
+    .inbox-item-location-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .inbox-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .inbox-tag {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      color: #94a3b8;
+    }
+
+    .inbox-side {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #020617 0, #020617 38%, #020617 100%);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inbox-side-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inbox-side-header span {
+      font-size: 10px;
+      color: #6b7280;
+    }
+
+    .inbox-mail {
+      border-radius: 12px;
+      background: radial-gradient(circle at top, #020617 0, #020617 38%, #020617 100%);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      padding: 8px 9px;
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .inbox-mail .line-1 {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .inbox-mail strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .inbox-pill {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .inbox-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.5);
+    }
+
+    .inbox-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .inbox-badge-pro {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.12);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.7);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .blur-fade {
+      position: absolute;
+      inset: auto 0 -24px 0;
+      height: 60px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 40%,
+        #020617 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-float-card {
+      position: absolute;
+      inset: auto auto -12px -10px;
+      transform: translateY(0);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #020617 100%);
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #9ca3af;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.9);
+      animation: float 8s ease-in-out infinite alternate;
+    }
+
+    .hero-float-card span:first-child {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+    }
+
+    .hero-float-card strong {
+      color: #e5e7eb;
+    }
+
+    .hero-float-card small {
+      color: #6b7280;
+    }
+
+    .section {
+      margin-top: 72px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 460px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, #020617 0, #020617 60%, #020617 100%);
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 14px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-med),
+        box-shadow var(--transition-med),
+        border-color var(--transition-med),
+        background var(--transition-med);
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      inset: -60px 20% 40% auto;
+      background: radial-gradient(circle at top, #14b8a6 0, transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition-med);
+      pointer-events: none;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px) translateZ(0);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.95);
+      border-color: rgba(45, 212, 191, 0.8);
+      background: radial-gradient(circle at top left, #111827 0, #020617 60%, #020617 100%);
+    }
+
+    .feature-card:hover::before {
+      opacity: 0.4;
+    }
+
+    .feature-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(45, 212, 191, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #5eead4;
+    }
+
+    .feature-title {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .feature-body {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .feature-meta {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feature-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feature-meta small {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+    }
+
+    .feature-pill {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #94a3b8;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .step-marker {
+      width: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .step-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .step-line {
+      flex: 1;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(148, 163, 184, 0.9), transparent);
+    }
+
+    .step-body {
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, #020617 0, #020617 48%, #020617 100%);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      padding: 8px 10px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .step-text {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .step-tags {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+    }
+
+    .step-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      color: #94a3b8;
+    }
+
+    .mock-panel {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #020617 0, #020617 40%, #020617 100%);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .panel-tabs {
+      display: inline-flex;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+
+    .panel-tab {
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: background var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .panel-tab.active {
+      background: rgba(15, 23, 42, 1);
+      color: #e5e7eb;
+    }
+
+    .panel-content {
+      font-size: 11px;
+      color: #9ca3af;
+      display: none;
+    }
+
+    .panel-content.active {
+      display: block;
+    }
+
+    .panel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .panel-row {
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-row strong {
+      color: #e5e7eb;
+    }
+
+    .panel-row small {
+      color: #6b7280;
+    }
+
+    .panel-row span.badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(20, 184, 166, 0.15);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.8);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .price-toggle {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      font-size: 11px;
+      gap: 2px;
+    }
+
+    .price-toggle button {
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .price-toggle button.active {
+      background: rgba(15, 23, 42, 1);
+      color: #e5e7eb;
+    }
+
+    .pricing-card {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top, #020617 0, #020617 60%, #020617 100%);
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-med),
+        box-shadow var(--transition-med),
+        border-color var(--transition-med),
+        background var(--transition-med);
+    }
+
+    .pricing-card.pro {
+      border-color: rgba(45, 212, 191, 0.9);
+      box-shadow: 0 24px 70px rgba(20, 184, 166, 0.85);
+    }
+
+    .pricing-card::before {
+      content: "";
+      position: absolute;
+      inset: -80px -20px 40% auto;
+      background: radial-gradient(circle at top, #14b8a6 0, transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition-med);
+      pointer-events: none;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px) translateZ(0);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.9);
+      border-color: rgba(45, 212, 191, 0.8);
+      background: radial-gradient(circle at top, #111827 0, #020617 60%, #020617 100%);
+    }
+
+    .pricing-card:hover::before {
+      opacity: 0.45;
+    }
+
+    .pricing-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .pricing-name {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .pricing-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pricing-price {
+      margin-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .pricing-price strong {
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .pricing-price span {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .pricing-meta {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .pricing-list {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #9ca3af;
+      display: grid;
+      gap: 4px;
+    }
+
+    .pricing-list li {
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .pricing-list li::before {
+      content: "●";
+      font-size: 6px;
+      color: #4ade80;
+      margin-top: 4px;
+    }
+
+    .pricing-cta-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      color: #bbf7d0;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .faq-list {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #020617 0, #020617 46%, #020617 100%);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px 12px;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid rgba(30, 64, 175, 0.4);
+      padding: 8px 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .faq-question {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .faq-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #9ca3af;
+      transition: transform var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .faq-toggle.open .faq-icon {
+      transform: rotate(90deg);
+      background: rgba(20, 184, 166, 0.85);
+      color: #ecfeff;
+    }
+
+    .faq-answer {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .faq-answer.open {
+      display: block;
+    }
+
+    .faq-side {
+      font-size: 12px;
+      color: #9ca3af;
+      display: grid;
+      gap: 10px;
+    }
+
+    .faq-side-card {
+      border-radius: 16px;
+      padding: 10px 11px;
+      background: radial-gradient(circle at top left, #020617 0, #020617 45%, #020617 100%);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .faq-side-card strong {
+      color: #e5e7eb;
+      font-size: 13px;
+    }
+
+    .faq-side-card p {
+      margin-top: 4px;
+    }
+
+    .footer {
+      border-top: 1px solid rgba(15, 23, 42, 0.95);
+      padding: 18px 16px 28px;
+      margin-top: 72px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: #9ca3af;
+      transition: color var(--transition-fast);
+      font-size: 11px;
+    }
+
+    .footer-links a:hover {
+      color: #e5e7eb;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 420ms var(--transition-med),
+        transform 420ms var(--transition-med);
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(-10px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+      .hero-visual {
+        order: -1;
+      }
+      .inbox {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+      .pricing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .how-grid {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+      .faq-grid {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-inner {
+        padding-inline: 14px;
+      }
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+      .nav-toggle {
+        display: inline-flex;
+      }
+      .nav-menu-open .nav-links,
+      .nav-menu-open .nav-cta {
+        display: flex;
+      }
+      .nav-menu-open .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .nav-menu-open .nav-links {
+        margin-top: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+      }
+      .nav-menu-open .nav-cta {
+        margin-top: 6px;
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .btn {
+        width: auto;
+      }
+
+      .hero {
+        padding-top: 28px;
+      }
+
+      .section {
+        margin-top: 54px;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .pricing-grid {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+      .feature-grid {
+        grid-template-columns: minmax(0, 1.1fr);
+      }
+
+      .shell {
+        padding-inline: 14px;
+      }
+
+      .hero-card {
+        padding: 14px 12px 14px;
+      }
+
+      .hero-float-card {
+        inset: auto auto -10px 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="gradient-orb"></div>
+    <div class="grid-overlay"></div>
+
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <div class="brand-mark-inner">GS</div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">GigScout NL</div>
+            <div class="brand-sub">LinkedIn freelance radar</div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a data-scroll-to="#how">How it works</a>
+          <a data-scroll-to="#features">For freelancers</a>
+          <a data-scroll-to="#pricing">Pricing</a>
+          <a data-scroll-to="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-cta">
+          <button class="btn btn-ghost" data-scroll-to="#pricing">
+            View pricing
+          </button>
+          <button class="btn btn-primary" data-scroll-to="#signup">
+            Get daily gigs
+          </button>
+        </div>
+
+        <button class="nav-toggle" aria-label="Toggle navigation">
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero fade-in" id="top">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-kicker">
+              <div class="hero-kicker-line"></div>
+              <span>Find freelance gigs before they hit job boards</span>
+            </div>
+            <h1 class="hero-title">
+              Daily LinkedIn
+              <span>freelance feed</span>
+              for the Netherlands.
+            </h1>
+            <p class="hero-subtitle">
+              <strong>GigScout NL</strong> scrapes real LinkedIn posts (not the job
+              board) for <strong>freelance &amp; interim gigs</strong>, auto-detects
+              location (\(NL\) first), tags the work, and sends you a
+              <strong>clean daily email + simple dashboard</strong>.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-scroll-to="#signup">
+                Start 7‑day trial
+                <span aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn-ghost" data-scroll-to="#how">
+                See how it works
+              </button>
+            </div>
+
+            <div class="hero-note">
+              <span class="hero-note-dot"></span>
+              <span>No spam. One curated email per weekday. Easy Mailchimp unsubscribe.</span>
+            </div>
+
+            <div class="hero-metas">
+              <div class="meta-chip">
+                <div class="meta-chip-icon">✨</div>
+                <span><strong>High-signal only</strong> — real founder &amp; recruiter posts</span>
+              </div>
+              <div class="meta-chip">
+                <div class="meta-chip-badge">Goal</div>
+                <span>300 paying users in first 2 months</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-card">
+              <div class="hero-card-header">
+                <div>
+                  <div class="hero-card-title">Daily NL freelance digest</div>
+                </div>
+                <div class="hero-card-badges">
+                  <span class="primary">PRO: direct LinkedIn links</span>
+                  <span>Today • 32 gigs</span>
+                </div>
+              </div>
+              <div class="inbox">
+                <div class="inbox-list">
+                  <div class="inbox-list-header">
+                    <div class="inbox-title">Inbox · Amsterdam · Remote‑friendly</div>
+                    <div class="inbox-filters">
+                      <button class="active" type="button">All</button>
+                      <button type="button">Marketing</button>
+                      <button type="button">Dev/Tech</button>
+                    </div>
+                  </div>
+                  <div class="inbox-items">
+                    <article class="inbox-item">
+                      <div>
+                        <div class="inbox-item-header">
+                          <h3 class="inbox-item-title">Freelance Growth Marketer @ SaaS scale‑up</h3>
+                          <div class="badge-small">
+                            <span></span> NL · Hybrid
+                          </div>
+                        </div>
+                        <p class="inbox-item-body">
+                          Founder post: looking for a hands‑on growth marketer for a 3‑6 month
+                          experiment track. Focus: paid, activation &amp; onboarding.
+                        </p>
+                      </div>
+                      <div>
+                        <div class="inbox-item-location">
+                          <div class="inbox-item-location-icon">📍</div>
+                          <span>Amsterdam · 3 days on‑site</span>
+                        </div>
+                        <div class="inbox-tag-row">
+                          <span class="inbox-tag">Category: Marketing</span>
+                          <span class="inbox-tag">€80–€110 / hour</span>
+                          <span class="inbox-tag">Start: ASAP</span>
+                        </div>
+                      </div>
+                    </article>
+
+                    <article class="inbox-item">
+                      <div>
+                        <div class="inbox-item-header">
+                          <h3 class="inbox-item-title">Interim Communications Lead (Healthcare)</h3>
+                          <div class="badge-small blue">
+                            <span></span> NL · On‑site
+                          </div>
+                        </div>
+                        <p class="inbox-item-body">
+                          Corporate comms for a Dutch hospital group. Stakeholder management,
+                          crisis comms, internal campaigns. 4 days / week.
+                        </p>
+                      </div>
+                      <div>
+                        <div class="inbox-item-location">
+                          <div class="inbox-item-location-icon">📍</div>
+                          <span>Utrecht region</span>
+                        </div>
+                        <div class="inbox-tag-row">
+                          <span class="inbox-tag">Category: Healthcare · Comms</span>
+                          <span class="inbox-tag">6 months · extendable</span>
+                        </div>
+                      </div>
+                    </article>
+
+                    <article class="inbox-item">
+                      <div>
+                        <div class="inbox-item-header">
+                          <h3 class="inbox-item-title">Freelance Frontend Engineer (React)</h3>
+                          <div class="badge-small orange">
+                            <span></span> Remote‑first
+                          </div>
+                        </div>
+                        <p class="inbox-item-body">
+                          Agency post: Dutch e‑commerce client looking for a senior frontend
+                          developer to ship a new checkout experience.
+                        </p>
+                      </div>
+                      <div>
+                        <div class="inbox-item-location">
+                          <div class="inbox-item-location-icon">📍</div>
+                          <span>NL‑based · Remote</span>
+                        </div>
+                        <div class="inbox-tag-row">
+                          <span class="inbox-tag">Category: Development</span>
+                          <span class="inbox-tag">React · TypeScript</span>
+                          <span class="inbox-tag">PRO: direct LinkedIn link</span>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="blur-fade"></div>
+                </div>
+
+                <aside class="inbox-side">
+                  <div class="inbox-side-header">
+                    <span>Today’s email preview</span>
+                    <span>Sent via Mailchimp · 08:35</span>
+                  </div>
+                  <div class="inbox-mail">
+                    <div class="line-1">
+                      Hey Marije — <strong>32 new LinkedIn freelance gigs</strong>
+                      that match your filters.
+                    </div>
+                    <div>
+                      Top picks:
+                      <strong>Amsterdam SaaS growth</strong>,
+                      <strong>Utrecht healthcare comms</strong>, and
+                      <strong>remote React e‑commerce</strong>.
+                    </div>
+                    <div>
+                      We’ve
+                      <strong>auto‑tagged location &amp; category</strong>
+                      and included <strong>direct LinkedIn links</strong> for PRO.
+                    </div>
+                    <div class="inbox-pill">
+                      <span class="inbox-pill-dot"></span>
+                      View dashboard · Filter by category · Save favourites
+                    </div>
+                    <div class="inbox-bottom-row">
+                      <span>Mon–Fri · NL first · EU support coming soon</span>
+                      <span class="inbox-badge-pro">Pro tier</span>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              <div class="hero-float-card">
+                <span aria-hidden="true"></span>
+                <div>
+                  <strong>Time back in your day</strong>
+                  <div><small>Stop scrolling LinkedIn. Start picking gigs.</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section fade-in" id="features">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Built for NL freelancers &amp; agencies</div>
+            <h2 class="section-title">One high‑signal feed. Zero doom‑scrolling.</h2>
+          </div>
+          <p class="section-subtitle">
+            No more screenshots, bookmarks, or “I’ll save this post for later”.
+            We watch LinkedIn posts for you, summarise the work, detect location, and tag
+            categories like marketing, comms, healthcare, and tech.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">🔍</div>
+            <h3 class="feature-title">Scraping real LinkedIn posts</h3>
+            <p class="feature-body">
+              We focus on <strong>posts by founders, recruiters, and hiring managers</strong>.
+              Not sponsored vacancies, not recycled listings from job boards.
+            </p>
+            <div class="feature-meta">
+              <span>
+                <small>Source</small>
+                LinkedIn posts · public groups · signals
+              </span>
+              <span class="feature-pill">Noise filtered out · NL focus</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">🧠</div>
+            <h3 class="feature-title">Summaries that respect your time</h3>
+            <p class="feature-body">
+              Each gig is <strong>summarised in 3–4 lines</strong> with role, scope,
+              expected duration, and key requirements. Enough signal to decide in seconds.
+            </p>
+            <div class="feature-meta">
+              <span>
+                <small>Skim‑friendly</small>
+                Perfect for morning coffee scroll
+              </span>
+              <span class="feature-pill">Direct LinkedIn link for PRO</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">📍</div>
+            <h3 class="feature-title">Auto location &amp; category tags</h3>
+            <p class="feature-body">
+              We detect <strong>location (\(NL\) first)</strong> and assign
+              <strong>categories</strong> like marketing, comms, healthcare, tech, and more.
+              Filter once, reuse every day.
+            </p>
+            <div class="feature-meta">
+              <span>
+                <small>Smart filters</small>
+                City · remote · category · budget band
+              </span>
+              <span class="feature-pill">Great for agencies &amp; collectives</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section fade-in" id="how">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">How it works</div>
+            <h2 class="section-title">From LinkedIn post to inbox in 3 steps.</h2>
+          </div>
+          <p class="section-subtitle">
+            Under the hood, we crawl relevant LinkedIn posts throughout the day,
+            enrich and score them, then send you <strong>one daily digest</strong> and keep
+            a searchable history inside your dashboard.
+          </p>
+        </div>
+
+        <div class="how-grid">
+          <div class="timeline">
+            <article class="step">
+              <div class="step-marker">
+                <div class="step-badge">1</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-title">We watch LinkedIn so you don’t have to</div>
+                <p class="step-text">
+                  We monitor relevant Dutch LinkedIn feeds and groups for
+                  <strong>freelance, interim &amp; contracting signals</strong>.
+                  Think: “Looking for a freelance…”, “Per direct op zoek naar…”, “Interim…”.
+                </p>
+                <div class="step-tags">
+                  <span class="step-tag">Founders</span>
+                  <span class="step-tag">In‑house recruiters</span>
+                  <span class="step-tag">Agencies</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="step">
+              <div class="step-marker">
+                <div class="step-badge">2</div>
+                <div class="step-line"></div>
+              </div>
+              <div class="step-body">
+                <div class="step-title">We enrich, summarise &amp; tag</div>
+                <p class="step-text">
+                  Each post is turned into a <strong>structured gig</strong>: title, scope,
+                  skills, <strong>NL location detection</strong>, remote / hybrid flag, and
+                  category tags such as marketing, comms, healthcare, tech, product, and more.
+                </p>
+                <div class="step-tags">
+                  <span class="step-tag">Location: Amsterdam, Utrecht, Randstad…</span>
+                  <span class="step-tag">Category: Marketing, Comms, Health, Tech</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="step">
+              <div class="step-marker">
+                <div class="step-badge">3</div>
+              </div>
+              <div class="step-body">
+                <div class="step-title">You get one clean daily email + dashboard</div>
+                <p class="step-text">
+                  Every weekday morning: <strong>one Mailchimp email</strong> with your
+                  matches. Inside your dashboard, you can <strong>filter by location</strong>,
+                  category, budget, and quickly click through to LinkedIn (PRO).
+                </p>
+                <div class="step-tags">
+                  <span class="step-tag">Daily digest · Mon–Fri</span>
+                  <span class="step-tag">Dashboard filters</span>
+                  <span class="step-tag">Save favourites (roadmap)</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="mock-panel">
+            <div class="panel-tabs" role="tablist">
+              <button class="panel-tab active" data-panel="dash">Dashboard view</button>
+              <button class="panel-tab" data-panel="email">Email preview</button>
+            </div>
+
+            <div class="panel-content active" id="panel-dash" role="tabpanel">
+              <div><strong>Your filters</strong> · NL first · Marketing, Comms, Tech</div>
+              <div class="panel-list">
+                <div class="panel-row">
+                  <div>
+                    <div><strong>Amsterdam · Remote OK</strong></div>
+                    <div><small>8 gigs today · SaaS · agencies · product</small></div>
+                  </div>
+                  <span class="badge">Save as preset</span>
+                </div>
+                <div class="panel-row">
+                  <div>
+                    <div><strong>Healthcare comms · Utrecht</strong></div>
+                    <div><small>3 gigs today · 3–6 months · on‑site</small></div>
+                  </div>
+                  <span class="badge">PRO</span>
+                </div>
+                <div class="panel-row">
+                  <div>
+                    <div><strong>Senior React dev · NL‑based</strong></div>
+                    <div><small>5 gigs today · fully remote · EU clients</small></div>
+                  </div>
+                  <span class="badge">Direct LinkedIn link</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-content" id="panel-email" role="tabpanel">
+              <div><strong>Subject</strong>: 29 new LinkedIn freelance gigs in NL · Tue</div>
+              <div class="panel-list">
+                <div class="panel-row">
+                  <div>
+                    <div><strong>[Marketing] Growth freelancer · SaaS · Amsterdam</strong></div>
+                    <div><small>Summary, location, estimated rate, category tags.</small></div>
+                  </div>
+                  <span class="badge">Open in LinkedIn</span>
+                </div>
+                <div class="panel-row">
+                  <div>
+                    <div><strong>[Comms] Interim corporate communications lead</strong></div>
+                    <div><small>Healthcare · Utrecht region · 4 days/week.</small></div>
+                  </div>
+                  <span class="badge">Healthcare</span>
+                </div>
+                <div class="panel-row">
+                  <div>
+                    <div><strong>[Tech] Senior React dev · NL‑based · Remote</strong></div>
+                    <div><small>Agency project · e‑commerce checkout redesign.</small></div>
+                  </div>
+                  <span class="badge">Development</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section fade-in" id="pricing">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Pricing</div>
+            <h2 class="section-title">Start simple, upgrade when gigs land.</h2>
+          </div>
+          <div>
+            <p class="section-subtitle">
+              All plans include the curated daily email. Paid tiers unlock more filters,
+              historical search, and direct LinkedIn links inside your dashboard and email.
+            </p>
+            <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+              <div class="price-toggle" aria-label="Pricing toggle">
+                <button class="active" data-billing="monthly" type="button">Monthly</button>
+                <button data-billing="yearly" type="button">Yearly (2 months free)</button>
+              </div>
+              <span style="font-size: 11px; color: #6b7280;">No setup fees. Cancel anytime.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card" data-plan="starter">
+            <div class="pricing-label">Starter</div>
+            <h3 class="pricing-name">Inbox‑Only</h3>
+            <p class="pricing-desc">
+              For solo freelancers who just want a <strong>fast daily skim</strong> of new LinkedIn gigs.
+            </p>
+            <div class="pricing-price">
+              <strong data-price-monthly="€9" data-price-yearly="€7">€9</strong>
+              <span>/ month · incl. VAT</span>
+            </div>
+            <div class="pricing-meta">One curated weekday email. Simple, no dashboard.</div>
+            <ul class="pricing-list">
+              <li>Daily Mailchimp digest with NL gigs only</li>
+              <li>Summaries, location &amp; category tags</li>
+              <li>Basic filters applied by us (you pick up to 3)</li>
+              <li>Best for: solo freelancers starting out</li>
+            </ul>
+            <div class="pricing-cta-wrap">
+              <button class="btn btn-ghost" data-scroll-to="#signup">
+                Start 7‑day trial
+              </button>
+              <span style="font-size: 11px; color: #6b7280;">Upgrade to Dashboard anytime.</span>
+            </div>
+          </article>
+
+          <article class="pricing-card pro" data-plan="pro">
+            <div class="pricing-badge">Best for most</div>
+            <div class="pricing-label">Pro</div>
+            <h3 class="pricing-name">Dashboard + Direct Links</h3>
+            <p class="pricing-desc">
+              Everything in Starter plus a <strong>simple dashboard</strong>, more filters, and
+              <strong>direct LinkedIn links</strong> in email &amp; app.
+            </p>
+            <div class="pricing-price">
+              <strong data-price-monthly="€19" data-price-yearly="€16">€19</strong>
+              <span>/ month · incl. VAT</span>
+            </div>
+            <div class="pricing-meta">Ideal for experienced freelancers &amp; small agencies.</div>
+            <ul class="pricing-list">
+              <li>Daily digest + searchable dashboard history (30 days)</li>
+              <li>Filter by city, remote, category, and budget band</li>
+              <li>Direct LinkedIn post links in email &amp; dashboard</li>
+              <li>Tag gigs as “Maybe”, “Applied”, and “Won” (roadmap)</li>
+            </ul>
+            <div class="pricing-cta-wrap">
+              <button class="btn btn-primary" data-scroll-to="#signup">
+                Start 7‑day trial – Pro
+              </button>
+              <span style="font-size: 11px; color: #bbf7d0;">Pay for itself with one good gig.</span>
+            </div>
+          </article>
+
+          <article class="pricing-card" data-plan="team">
+            <div class="pricing-label">Team</div>
+            <h3 class="pricing-name">Agency &amp; Collective</h3>
+            <p class="pricing-desc">
+              For agencies, studios, and freelance collectives that need
+              <strong>multiple seats &amp; shared filters</strong>.
+            </p>
+            <div class="pricing-price">
+              <strong data-price-monthly="€49" data-price-yearly="€42">€49</strong>
+              <span>/ month · up to 5 seats</span>
+            </div>
+            <div class="pricing-meta">Flexible pricing for bigger teams available on request.</div>
+            <ul class="pricing-list">
+              <li>Everything in Pro, plus 5 dashboard users</li>
+              <li>Shared filters and presets for your niche</li>
+              <li>Agency‑friendly export &amp; internal notes (roadmap)</li>
+              <li>Priority support &amp; feature input</li>
+            </ul>
+            <div class="pricing-cta-wrap">
+              <button class="btn btn-ghost" data-scroll-to="#signup">
+                Talk about team plan
+              </button>
+              <span style="font-size: 11px; color: #6b7280;">Perfect for agencies &amp; collectives.</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section fade-in" id="signup">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Get early access</div>
+            <h2 class="section-title">Be among the first 300 paying users.</h2>
+          </div>
+          <p class="section-subtitle">
+            Leave your email and preferred category. We’ll send your first curated gigs as soon
+            as we open the beta. Built on top of Mailchimp today — flexible for whatever comes next.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-side-card">
+            <strong>Reserve your spot</strong>
+            <p>
+              Share your best contact email and a rough idea of the gigs you’re after.
+              In production, this form would connect to <strong>Mailchimp</strong> or your payment
+              provider to start a trial or subscription.
+            </p>
+            <form
+              onsubmit="event.preventDefault(); alert('This is a placeholder. In production, connect this form with Mailchimp and your billing flow.');"
+              style="display: grid; gap: 8px; margin-top: 10px;"
+            >
+              <label style="font-size: 11px; color: #9ca3af;">
+                Work email
+                <input
+                  type="email"
+                  required
+                  placeholder="you@studio.nl"
+                  style="
+                    margin-top: 4px;
+                    padding: 8px 10px;
+                    border-radius: 999px;
+                    border: 1px solid rgba(148, 163, 184, 0.7);
+                    background: rgba(15, 23, 42, 0.98);
+                    color: #e5e7eb;
+                    font-size: 12px;
+                  "
+                />
+              </label>
+
+              <label style="font-size: 11px; color: #9ca3af;">
+                Main category
+                <select
+                  required
+                  style="
+                    margin-top: 4px;
+                    padding: 8px 10px;
+                    border-radius: 999px;
+                    border: 1px solid rgba(148, 163, 184, 0.7);
+                    background: rgba(15, 23, 42, 0.98);
+                    color: #e5e7eb;
+                    font-size: 12px;
+                  "
+                >
+                  <option value="">Choose one</option>
+                  <option>Marketing &amp; Growth</option>
+                  <option>Communications &amp; PR</option>
+                  <option>Healthcare</option>
+                  <option>Development &amp; Tech</option>
+                  <option>Product &amp; UX</option>
+                  <option>Other / Mixed</option>
+                </select>
+              </label>
+
+              <label style="font-size: 11px; color: #9ca3af;">
+                City / region (optional)
+                <input
+                  type="text"
+                  placeholder="e.g. Amsterdam, Utrecht, Randstad, Remote"
+                  style="
+                    margin-top: 4px;
+                    padding: 8px 10px;
+                    border-radius: 999px;
+                    border: 1px solid rgba(148, 163, 184, 0.7);
+                    background: rgba(15, 23, 42, 0.98);
+                    color: #e5e7eb;
+                    font-size: 12px;
+                  "
+                />
+              </label>
+
+              <button class="btn btn-primary" type="submit">
+                Join early access list
+              </button>
+              <span style="font-size: 11px; color: #6b7280;">
+                We’ll only email about GigScout NL. One‑click unsubscribe.
+              </span>
+            </form>
+          </div>
+
+          <div class="faq-side">
+            <div class="faq-side-card">
+              <strong>Connect to Mailchimp &amp; payments</strong>
+              <p>
+                This is a static prototype. In your real app, point this form at
+                <strong>Mailchimp</strong> (for email onboarding &amp; daily sends) and your
+                payment provider (Stripe, Paddle, Mollie, etc.) to gate access to PRO and Team.
+              </p>
+            </div>
+            <div class="faq-side-card">
+              <strong>Launch goal: 300 paying users</strong>
+              <p>
+                The experience is optimised to be simple, scannable, and trustworthy — something
+                a freelancer is happy to pay for within the <strong>first 2 months</strong> as soon as it
+                lands one or two gigs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section fade-in" id="faq">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Questions</div>
+            <h2 class="section-title">FAQ (and honest answers).</h2>
+          </div>
+          <p class="section-subtitle">
+            Everything here is placeholder content. In production, you’d tailor this to your exact stack,
+            scraping approach, and legal considerations around LinkedIn data.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-list" aria-label="Frequently asked questions">
+            <article class="faq-item">
+              <button class="faq-toggle" type="button">
+                <span class="faq-question">Where do the gigs come from exactly?</span>
+                <span class="faq-icon" aria-hidden="true">›</span>
+              </button>
+              <div class="faq-answer">
+                We focus on <strong>real LinkedIn posts</strong> by people actually doing the
+                hiring — founders, recruiters, hiring managers, agency owners. No reposted job‑board
+                content, no generic pipelines. We enrich those posts into structured gigs with
+                location, category, and basic details.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-toggle" type="button">
+                <span class="faq-question">Is this allowed with LinkedIn’s terms?</span>
+                <span class="faq-icon" aria-hidden="true">›</span>
+              </button>
+              <div class="faq-answer">
+                This UI is a concept. In a live product you’d carefully review LinkedIn’s terms,
+                respect robots and rate limits, and avoid storing unnecessary personal data.
+                Many teams choose a combination of <strong>official APIs, RSS, and manual curation</strong>
+                to stay compliant.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-toggle" type="button">
+                <span class="faq-question">How do paid users get “direct LinkedIn links”?</span>
+                <span class="faq-icon" aria-hidden="true">›</span>
+              </button>
+              <div class="faq-answer">
+                In the <strong>Pro &amp; Team</strong> tiers, each gig in your dashboard and daily
+                email includes a button that takes you directly to the original LinkedIn post.
+                In this prototype, those links are placeholders — you’d wire them up once your
+                scraping pipeline is live.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-toggle" type="button">
+                <span class="faq-question">Can agencies and collectives share one account?</span>
+                <span class="faq-icon" aria-hidden="true">›</span>
+              </button>
+              <div class="faq-answer">
+                Yes. The <strong>Team</strong> plan is designed for studios, agencies and
+                informal freelance collectives. Multiple seats share filters and presets so
+                everyone sees the same curated feed, with room to configure more later
+                (comments, assignment, exports, and so on).
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button class="faq-toggle" type="button">
+                <span class="faq-question">How do I stop the emails if it’s not for me?</span>
+                <span class="faq-icon" aria-hidden="true">›</span>
+              </button>
+              <div class="faq-answer">
+                Every email is sent via <strong>Mailchimp</strong> with a one‑click unsubscribe
+                link. You can also cancel your subscription in the billing portal (Stripe / Mollie /
+                Paddle—whatever you plug in) at any time.
+              </div>
+            </article>
+          </div>
+
+          <div class="faq-side">
+            <div class="faq-side-card">
+              <strong>Design &amp; UX</strong>
+              <p>
+                This page is optimised around a freelancer’s decision:
+                <strong>“Is this worth paying for?”</strong> Short copy, strong hierarchy, and
+                a simple 3‑step explanation reduce friction and make it easy to try a 7‑day trial.
+              </p>
+            </div>
+            <div class="faq-side-card">
+              <strong>Next steps for implementation</strong>
+              <p>
+                Hook the signup form into Mailchimp, connect billing for the Pro and Team tiers,
+                and then plug in your LinkedIn scraping / enrichment pipeline behind the scenes.
+                The UI and microcopy here are ready for that next stage.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© <span id="year"></span> GigScout NL · Concept interface</span>
+        <div class="footer-links">
+          <a href="#top" data-scroll-to="#top">Back to top</a>
+          <a href="#pricing" data-scroll-to="#pricing">Pricing</a>
+          <a href="#signup" data-scroll-to="#signup">Get early access</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const scrollLinks = document.querySelectorAll("[data-scroll-to]");
+      scrollLinks.forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const target = el.getAttribute("data-scroll-to");
+          if (!target) return;
+          const section = document.querySelector(target);
+          if (section) {
+            e.preventDefault();
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      const nav = document.querySelector(".nav");
+      const navToggle = document.querySelector(".nav-toggle");
+      if (nav && navToggle) {
+        navToggle.addEventListener("click", () => {
+          nav.classList.toggle("nav-menu-open");
+          navToggle.classList.toggle("open");
+        });
+
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 720) {
+            nav.classList.remove("nav-menu-open");
+            navToggle.classList.remove("open");
+          }
+        });
+      }
+
+      const fadeEls = document.querySelectorAll(".fade-in");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.18 }
+        );
+        fadeEls.forEach((el) => observer.observe(el));
+      } else {
+        fadeEls.forEach((el) => el.classList.add("visible"));
+      }
+
+      const tabs = document.querySelectorAll(".panel-tab");
+      const panelDash = document.getElementById("panel-dash");
+      const panelEmail = document.getElementById("panel-email");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const which = tab.getAttribute("data-panel");
+          if (which === "dash") {
+            panelDash.classList.add("active");
+            panelEmail.classList.remove("active");
+          } else {
+            panelEmail.classList.add("active");
+            panelDash.classList.remove("active");
+          }
+        });
+      });
+
+      const billingButtons = document.querySelectorAll(".price-toggle button");
+      const pricingCards = document.querySelectorAll(".pricing-card");
+      billingButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          billingButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const mode = btn.getAttribute("data-billing") || "monthly";
+          pricingCards.forEach((card) => {
+            const priceEl = card.querySelector(".pricing-price strong");
+            if (!priceEl) return;
+            const monthly = priceEl.getAttribute("data-price-monthly");
+            const yearly = priceEl.getAttribute("data-price-yearly");
+            if (!monthly || !yearly) return;
+            priceEl.textContent = mode === "yearly" ? yearly : monthly;
+          });
+        });
+      });
+
+      const faqToggles = document.querySelectorAll(".faq-toggle");
+      faqToggles.forEach((toggle) => {
+        toggle.addEventListener("click", () => {
+          const answer = toggle.parentElement.querySelector(".faq-answer");
+          const icon = toggle.querySelector(".faq-icon");
+          if (!answer || !icon) return;
+          const isOpen = answer.classList.contains("open");
+          document
+            .querySelectorAll(".faq-answer.open")
+            .forEach((el) => el.classList.remove("open"));
+          document
+            .querySelectorAll(".faq-toggle.open")
+            .forEach((el) => el.classList.remove("open"));
+          if (!isOpen) {
+            answer.classList.add("open");
+            toggle.classList.add("open");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
